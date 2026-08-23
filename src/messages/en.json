@@ -1,0 +1,98 @@
+{
+  "app": {
+    "title": "Thousand",
+    "subtitle": "The classic Lithuanian trick-taking card game",
+    "newGame": "New game",
+    "howToPlay": "How to play",
+    "close": "Close"
+  },
+  "players": {
+    "you": "You",
+    "bot1": "Bot Aiste",
+    "bot2": "Bot Rokas"
+  },
+  "bidding": {
+    "title": "Bidding",
+    "currentBid": "Current bid",
+    "noBidYet": "No bid yet",
+    "highBidder": "High bidder",
+    "yourTurn": "Your turn to bid",
+    "waitingFor": "{name} is thinking...",
+    "pass": "Pass",
+    "bid": "Bid {amount}",
+    "passed": "You passed",
+    "handValue": "Estimated hand value: {value}"
+  },
+  "burying": {
+    "title": "Bury the widow",
+    "instructions": "You won the bid at {amount}. Pick 3 cards from your hand to bury face-down. Their points count toward your score at the end of the round.",
+    "selected": "{count} / 3 selected",
+    "confirm": "Confirm bury",
+    "waitingFor": "{name} is choosing cards to bury..."
+  },
+  "playing": {
+    "trump": "Trump",
+    "noTrump": "No trump yet",
+    "yourTurn": "Your turn to play",
+    "waitingFor": "{name} is playing...",
+    "trickOf": "Trick {n} of 7",
+    "leads": "{name} leads"
+  },
+  "score": {
+    "title": "Scoreboard",
+    "round": "Round",
+    "total": "Total",
+    "target": "First to {target} wins"
+  },
+  "log": {
+    "title": "Game log",
+    "roundDealt": "Round {round}: cards dealt.",
+    "playerTurnToBid": "{player} opens the bidding.",
+    "bidPassed": "{player} passed.",
+    "bidRaised": "{player} bid {amount}.",
+    "bidWon": "{player} won the bid at {amount}.",
+    "roundPlayBegins": "{player} takes the widow and leads the first trick.",
+    "marriageDeclared": "{player} declared a marriage in {suit} (+{amount} points). Trump is now {suit}.",
+    "cardPlayed": "{player} played a card.",
+    "trickWon": "{player} won the trick (+{amount} points).",
+    "roundMade": "{player} made the bid of {amount} with {points} points!",
+    "roundFailed": "{player} failed the bid of {amount}, scoring only {points} points."
+  },
+  "roundEnd": {
+    "title": "Round {round} complete",
+    "made": "{player} made their bid of {amount} and scores +{amount}.",
+    "failed": "{player} fell short of {amount} and scores -{amount}.",
+    "continue": "Continue to next round"
+  },
+  "gameEnd": {
+    "title": "Game over",
+    "winner": "{player} wins with {score} points!",
+    "newGame": "Play again"
+  },
+  "rules": {
+    "title": "How to play Thousand",
+    "body": [
+      "Thousand (Tūkstantis) is played by 3 players with a 24-card deck: 9, J, Q, K, 10, A in each suit.",
+      "Card points: A = 11, 10 = 10, K = 4, Q = 3, J = 2, 9 = 0. Strength order for winning tricks: A, 10, K, Q, J, 9.",
+      "Each player is dealt 7 cards; 3 cards form the widow. Players bid, starting at 100, raising in steps of 5. The highest bidder takes the widow, adding 3 cards to their hand, then buries 3 cards face down — those points count for them at the end.",
+      "There is no fixed trump. Whoever holds both King and Queen of a suit can declare a marriage by leading with one of them: that suit becomes trump and they score bonus points (Spades 40, Clubs 60, Diamonds 80, Hearts 100).",
+      "Players must follow the suit led if possible. The highest card of the suit led wins, unless a trump is played, which always wins.",
+      "After all 7 tricks, the bid winner needs at least as many points (from tricks plus buried cards) as their bid. If they make it, they score the bid amount; if not, they lose that amount. Other players simply add the points they won.",
+      "First player to reach 1000 points wins the game."
+    ]
+  },
+  "card": {
+    "S": "Spades",
+    "H": "Hearts",
+    "D": "Diamonds",
+    "C": "Clubs",
+    "ranks": {
+      "9": "9",
+      "J": "J",
+      "Q": "Q",
+      "K": "K",
+      "10": "10",
+      "A": "A"
+    }
+  }
+}
