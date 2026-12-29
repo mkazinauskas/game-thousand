@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
+import icon from "@/app/icon.svg";
 import {
   createInitialGame,
   currentTurnPlayer,
@@ -88,13 +90,16 @@ export function GameBoard() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 overflow-x-clip px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="font-display text-2xl leading-tight font-bold text-amber-glow sm:text-4xl">
-            {t("title")}
-          </h1>
-          <p className="hidden text-sm text-ivory/70 sm:block">
-            {t("subtitle")}
-          </p>
+        <div className="flex items-center gap-3">
+          <Image src={icon} alt="" unoptimized className="size-9 sm:size-14" />
+          <div>
+            <h1 className="font-display text-2xl leading-tight font-bold text-amber-glow sm:text-4xl">
+              {t("title")}
+            </h1>
+            <p className="hidden text-sm text-ivory/70 sm:block">
+              {t("subtitle")}
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => setShowRules(true)} className="btn-ghost">
