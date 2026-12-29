@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { BOT_LEVELS, BotLevel } from "@/lib/game/types";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Modal } from "./Modal";
 
 interface NewGameModalProps {
@@ -16,6 +17,10 @@ export function NewGameModal({ current, onChoose, onClose }: NewGameModalProps) 
   return (
     <Modal title={t("title")} onClose={onClose}>
       <div className="flex flex-col gap-3">
+        {/* the picker covers the switch in the page header */}
+        <div className="self-start">
+          <LanguageSwitcher />
+        </div>
         {BOT_LEVELS.map((level, i) => (
           <button
             key={level}
