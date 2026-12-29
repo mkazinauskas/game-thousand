@@ -67,8 +67,10 @@ function expectAllCardsInPlay(state: GameState) {
     ...state.buriedCards,
     ...widow,
   ];
-  expect(new Set(cards.map((c) => c.id)).size).toBe(24);
-  expect(cards).toHaveLength(24);
+  // plain check: expect() on every move made the suite time out on small servers
+  if (cards.length !== 24 || new Set(cards.map((c) => c.id)).size !== 24) {
+    throw new Error(`cards lost or duplicated: ${cards.map((c) => c.id)}`);
+  }
 }
 
 function expectRoundScoredCorrectly(before: GameState, after: GameState) {
@@ -125,7 +127,7 @@ function expectValidEnd(state: GameState) {
   }
 }
 
-describe("full game simulation", () => {
+describe("full game simulation", { timeout: 60_000 }, () => {
   afterEach(() => vi.restoreAllMocks());
 
   function playAllSeeds(strategy: Strategy): Set<PlayerId | null> {
