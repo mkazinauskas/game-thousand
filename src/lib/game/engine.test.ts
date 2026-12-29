@@ -5,7 +5,13 @@ import {
   GameAction,
   reducer,
 } from "./engine";
-import { legalMoves, MIN_BID, trickWinner, WINNING_SCORE } from "./rules";
+import {
+  legalMoves,
+  marriagePoints,
+  MIN_BID,
+  trickWinner,
+  WINNING_SCORE,
+} from "./rules";
 import { Card, GameState, PlayerId, PlayerInfo } from "./types";
 
 const players: PlayerInfo[] = [
@@ -532,7 +538,7 @@ describe("round finalization scoring", () => {
     }
   });
 
-  it("declarer's counted round points equal trick points plus buried card points", () => {
+  it("declarer's counted round points equal trick, buried card and marriage points", () => {
     let s = setupPlayableRound();
     const declarer = s.declarer!;
     const rankPoints = { "9": 0, J: 2, Q: 3, K: 4, "10": 10, A: 11 } as const;
@@ -545,9 +551,12 @@ describe("round finalization scoring", () => {
       (sum, c) => sum + rankPoints[c.rank],
       0
     );
+    const marriageBonus = s.marriagesThisRound
+      .filter((m) => m.player === declarer)
+      .reduce((sum, m) => sum + marriagePoints(m.suit), 0);
     const entry = s.history[0];
     expect(entry.declarer).toBe(declarer);
-    expect(entry.declarerPoints).toBe(trickPoints + buriedPoints);
+    expect(entry.declarerPoints).toBe(trickPoints + buriedPoints + marriageBonus);
   });
 
   it("moves to gameEnd and sets winner once a player reaches WINNING_SCORE", () => {
@@ -574,7 +583,8 @@ describe("round finalization scoring", () => {
       ...s,
       totalScores: {
         ...s.totalScores,
-        [others[0]]: WINNING_SCORE + 50,
+        // more than a round can swing (120 card points + 280 marriage points)
+        [others[0]]: WINNING_SCORE + 500,
         [others[1]]: WINNING_SCORE + 10,
       },
     };
