@@ -8,7 +8,7 @@ import {
   reducer,
 } from "@/lib/game/engine";
 import { legalMoves } from "@/lib/game/rules";
-import { aiChooseBury, aiChooseCard, aiDecideBid } from "@/lib/game/ai";
+import { aiChooseAction } from "@/lib/game/ai";
 import { PlayerId, PlayerInfo } from "@/lib/game/types";
 import { GameTable } from "./GameTable";
 import { Hand } from "./Hand";
@@ -48,22 +48,8 @@ export function GameBoard() {
     if (turn === null || PLAYERS[turn].isHuman) return;
 
     const timer = setTimeout(() => {
-      if (state.phase === "bidding") {
-        const decision = aiDecideBid(state.hands[turn], state.bidding.currentBid, false);
-        dispatch({ type: "BID", player: turn, amount: decision });
-      } else if (state.phase === "burying" && state.declarer === turn) {
-        const bury = aiChooseBury(state.hands[turn], state.trump);
-        dispatch({ type: "CONFIRM_BURY", cardIds: bury.map((c) => c.id) });
-      } else if (state.phase === "playing") {
-        const marriageSuits = state.marriagesThisRound.map((m) => m.suit);
-        const card = aiChooseCard(
-          state.hands[turn],
-          state.currentTrick,
-          state.trump,
-          marriageSuits
-        );
-        dispatch({ type: "PLAY_CARD", player: turn, cardId: card.id });
-      }
+      const action = aiChooseAction(state);
+      if (action) dispatch(action);
     }, AI_DELAY_MS);
 
     return () => clearTimeout(timer);

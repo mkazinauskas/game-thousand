@@ -7,7 +7,15 @@ import {
   marriagePoints,
   MIN_BID,
 } from "./rules";
-import { Card, RANK_POINTS, RANK_STRENGTH, Suit, TrickCard } from "./types";
+import { currentTurnPlayer, GameAction } from "./engine";
+import {
+  Card,
+  GameState,
+  RANK_POINTS,
+  RANK_STRENGTH,
+  Suit,
+  TrickCard,
+} from "./types";
 
 const WIDOW_AVERAGE = 13;
 
@@ -150,6 +158,33 @@ export function aiChooseCard(
     return aiChooseLead(hand, trump, declaredMarriages);
   }
   return aiChooseFollow(hand, currentTrick, trump);
+}
+
+/** The move a bot makes for whoever's turn it is, or null when nobody is to act. */
+export function aiChooseAction(state: GameState): GameAction | null {
+  const player = currentTurnPlayer(state);
+  if (player === null) return null;
+  const hand = state.hands[player];
+  if (state.phase === "bidding") {
+    return {
+      type: "BID",
+      player,
+      amount: aiDecideBid(hand, state.bidding.currentBid, false),
+    };
+  }
+  if (state.phase === "burying") {
+    return {
+      type: "CONFIRM_BURY",
+      cardIds: aiChooseBury(hand, state.trump).map((c) => c.id),
+    };
+  }
+  const card = aiChooseCard(
+    hand,
+    state.currentTrick,
+    state.trump,
+    state.marriagesThisRound.map((m) => m.suit)
+  );
+  return { type: "PLAY_CARD", player, cardId: card.id };
 }
 
 export { cardBeats };
