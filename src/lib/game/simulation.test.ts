@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiChooseAction } from "./ai";
+import { chooseBotAction } from "./bots";
 import {
   createInitialGame,
   currentTurnPlayer,
@@ -14,7 +15,7 @@ import {
   MIN_BID,
   WINNING_SCORE,
 } from "./rules";
-import { GameState, PlayerId, PlayerInfo } from "./types";
+import { BotLevel, GameState, PlayerId, PlayerInfo } from "./types";
 
 const PLAYERS: PlayerInfo[] = [
   { id: 0, name: "you", isHuman: true },
@@ -37,6 +38,14 @@ function seeded(seed: number): () => number {
 }
 
 type Strategy = (state: GameState, rng: () => number) => GameAction | null;
+
+/** One bot level per seat. */
+function seats(...levels: BotLevel[]): Strategy {
+  return (state) => {
+    const botLevel = levels[currentTurnPlayer(state)!];
+    return chooseBotAction({ ...state, botLevel });
+  };
+}
 
 /** A human who makes any allowed move: random bids, buries and legal cards. */
 const randomHuman: Strategy = (state, rng) => {
@@ -152,8 +161,28 @@ describe("full game simulation", { timeout: 60_000 }, () => {
     playAllSeeds(randomHuman);
   });
 
+  it("every bot level plays allowed moves to a winner", () => {
+    expectValidEnd(playToTheEnd(1, seats("easy", "hard", "expert")));
+  });
+
+  it.each([
+    ["medium", "easy", 60],
+    ["hard", "medium", 20],
+  ] as const)("one %s bot beats two %s bots", (better, worse, games) => {
+    let wins = 0;
+    for (let seed = 1; seed <= games; seed++) {
+      const strategy = seats(better, worse, worse);
+      if (playToTheEnd(seed, strategy).winner === 0) wins++;
+    }
+    // equal bots would win a third of the games
+    expect(wins / games).toBeGreaterThan(0.5);
+  });
+
   it("starts a clean new game after the last one ended", () => {
-    const next = reducer(playToTheEnd(1, aiChooseAction), { type: "NEW_GAME" });
+    const next = reducer(playToTheEnd(1, aiChooseAction), {
+      type: "NEW_GAME",
+      botLevel: "medium",
+    });
     expect(next).toMatchObject({
       phase: "bidding",
       round: 1,

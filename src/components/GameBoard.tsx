@@ -8,7 +8,7 @@ import {
   reducer,
 } from "@/lib/game/engine";
 import { legalMoves } from "@/lib/game/rules";
-import { aiChooseAction } from "@/lib/game/ai";
+import { chooseBotAction } from "@/lib/game/bots";
 import { Card, PlayerId, PlayerInfo } from "@/lib/game/types";
 import { GameTable } from "./GameTable";
 import { Hand } from "./Hand";
@@ -18,6 +18,7 @@ import { RoundEndPanel } from "./RoundEndPanel";
 import { ScoreBoard } from "./ScoreBoard";
 import { LogFeed } from "./LogFeed";
 import { RulesModal } from "./RulesModal";
+import { NewGameModal } from "./NewGameModal";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const HUMAN_ID: PlayerId = 0;
@@ -36,6 +37,8 @@ export function GameBoard() {
     createInitialGame(PLAYERS)
   );
   const [showRules, setShowRules] = useState(false);
+  // open on the first visit too, so the first game also gets a chosen level
+  const [choosingLevel, setChoosingLevel] = useState(true);
 
   const playerName = useMemo(
     () => (id: PlayerId) => tPlayers(PLAYERS[id].name as "you" | "bot1" | "bot2"),
@@ -43,16 +46,17 @@ export function GameBoard() {
   );
 
   useEffect(() => {
+    if (choosingLevel) return;
     const turn = currentTurnPlayer(state);
     if (turn === null || PLAYERS[turn].isHuman) return;
 
     const timer = setTimeout(() => {
-      const action = aiChooseAction(state);
+      const action = chooseBotAction(state);
       if (action) dispatch(action);
     }, AI_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [state]);
+  }, [state, choosingLevel]);
 
   const isHumanTurn = currentTurnPlayer(state) === HUMAN_ID;
   const humanLegalMoves = legalMoves(
@@ -85,10 +89,7 @@ export function GameBoard() {
           <button onClick={() => setShowRules(true)} className="btn-ghost">
             {t("howToPlay")}
           </button>
-          <button
-            onClick={() => dispatch({ type: "NEW_GAME" })}
-            className="btn-ghost"
-          >
+          <button onClick={() => setChoosingLevel(true)} className="btn-ghost">
             {t("newGame")}
           </button>
           <LanguageSwitcher />
@@ -126,9 +127,9 @@ export function GameBoard() {
               humanId={HUMAN_ID}
               playerName={playerName}
               onContinue={() =>
-                dispatch({
-                  type: state.phase === "gameEnd" ? "NEW_GAME" : "NEXT_ROUND",
-                })
+                state.phase === "gameEnd"
+                  ? setChoosingLevel(true)
+                  : dispatch({ type: "NEXT_ROUND" })
               }
             />
           )}
@@ -149,6 +150,16 @@ export function GameBoard() {
         <LogFeed entries={state.log} playerName={playerName} />
       </main>
 
+      {choosingLevel && (
+        <NewGameModal
+          current={state.botLevel}
+          onChoose={(botLevel) => {
+            dispatch({ type: "NEW_GAME", botLevel });
+            setChoosingLevel(false);
+          }}
+          onClose={() => setChoosingLevel(false)}
+        />
+      )}
       {showRules && <RulesModal onClose={() => setShowRules(false)} />}
     </div>
   );

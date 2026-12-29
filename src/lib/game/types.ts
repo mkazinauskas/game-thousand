@@ -43,6 +43,9 @@ export interface PlayerInfo {
   isHuman: boolean;
 }
 
+export const BOT_LEVELS = ["easy", "medium", "hard", "expert"] as const;
+export type BotLevel = (typeof BOT_LEVELS)[number];
+
 export type GamePhase =
   | "bidding"
   | "burying"
@@ -85,6 +88,7 @@ export interface LogEntry {
 
 export interface GameState {
   players: PlayerInfo[];
+  botLevel: BotLevel;
   dealer: PlayerId;
   round: number;
   phase: GamePhase;

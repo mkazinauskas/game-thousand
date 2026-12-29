@@ -6,6 +6,16 @@
     "howToPlay": "Kaip žaisti",
     "close": "Uždaryti"
   },
+  "botLevel": {
+    "title": "Pasirinkite robotų lygį",
+    "easy": { "name": "Lengvas", "hint": "Žaidžia atsitiktines kortas" },
+    "medium": { "name": "Vidutinis", "hint": "Žaidžia paprastai, bet apgalvotai" },
+    "hard": { "name": "Sunkus", "hint": "Prieš kiekvieną kortą galvoja į priekį" },
+    "expert": {
+      "name": "Ekspertas",
+      "hint": "Galvoja į priekį ir derėdamasis, ir nuleisdamas kortas, ir žaisdamas"
+    }
+  },
   "players": {
     "you": "Jūs",
     "bot1": "Robotė Aistė",

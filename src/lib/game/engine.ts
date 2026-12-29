@@ -12,6 +12,7 @@ import {
 } from "./rules";
 import {
   BidState,
+  BotLevel,
   GamePhase,
   GameState,
   LogEntry,
@@ -60,9 +61,13 @@ function dealNewRound(state: GameState): GameState {
   };
 }
 
-export function createInitialGame(players: PlayerInfo[]): GameState {
+export function createInitialGame(
+  players: PlayerInfo[],
+  botLevel: BotLevel = "medium"
+): GameState {
   const base: GameState = {
     players,
+    botLevel,
     dealer: 0,
     round: 1,
     phase: "bidding",
@@ -113,7 +118,7 @@ export type GameAction =
   | { type: "CONFIRM_BURY"; cardIds: string[] }
   | { type: "PLAY_CARD"; player: PlayerId; cardId: string }
   | { type: "NEXT_ROUND" }
-  | { type: "NEW_GAME" };
+  | { type: "NEW_GAME"; botLevel: BotLevel };
 
 export function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
@@ -132,7 +137,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
         dealer: nextPlayer(state.dealer),
       });
     case "NEW_GAME":
-      return createInitialGame(state.players);
+      return createInitialGame(state.players, action.botLevel);
     default:
       return state;
   }

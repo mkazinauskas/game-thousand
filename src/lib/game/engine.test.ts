@@ -618,12 +618,13 @@ describe("NEXT_ROUND and NEW_GAME actions", () => {
     expect(next.history).toEqual(s.history);
   });
 
-  it("NEW_GAME resets scores and history but keeps players", () => {
+  it("NEW_GAME resets scores and history, keeps players and sets the bot level", () => {
     let s = createInitialGame(players);
     s = { ...s, totalScores: { 0: 500, 1: -200, 2: 300 }, history: [
       { round: 1, declarer: 0, bid: 100, declarerPoints: 100, made: true, scores: { 0: 100, 1: 0, 2: 0 } },
     ] };
-    const next = reducer(s, { type: "NEW_GAME" });
+    const next = reducer(s, { type: "NEW_GAME", botLevel: "expert" });
+    expect(next.botLevel).toBe("expert");
     expect(next.totalScores).toEqual({ 0: 0, 1: 0, 2: 0 });
     expect(next.history).toEqual([]);
     expect(next.players).toEqual(players);

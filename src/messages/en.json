@@ -6,6 +6,16 @@
     "howToPlay": "How to play",
     "close": "Close"
   },
+  "botLevel": {
+    "title": "Choose bot level",
+    "easy": { "name": "Easy", "hint": "Plays random cards" },
+    "medium": { "name": "Medium", "hint": "Plays simple, sensible cards" },
+    "hard": { "name": "Hard", "hint": "Thinks ahead before every card" },
+    "expert": {
+      "name": "Expert",
+      "hint": "Thinks ahead for every bid, buried card and trick"
+    }
+  },
   "players": {
     "you": "You",
     "bot1": "Bot Aiste",
