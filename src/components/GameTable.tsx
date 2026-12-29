@@ -1,105 +1,135 @@
 "use client";
 
+import { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { currentTurnPlayer } from "@/lib/game/engine";
+import { suitLabel, trickWinner } from "@/lib/game/rules";
 import { GameState, PlayerId } from "@/lib/game/types";
-import { suitLabel } from "@/lib/game/rules";
-import { PlayingCard } from "./PlayingCard";
+import { CardBack, PlayingCard } from "./PlayingCard";
 
 interface GameTableProps {
   state: GameState;
+  humanId: PlayerId;
   playerName: (id: PlayerId) => string;
+  /** Shown in the middle of the table instead of the trick. */
+  children?: ReactNode;
 }
 
-export function GameTable({ state, playerName }: GameTableProps) {
+/** Where each player's card lands, and the direction it slides in from. */
+const TRICK_SPOTS: Record<
+  PlayerId,
+  { className: string; style: CSSProperties }
+> = {
+  0: {
+    className: "top-14 left-1/2 -translate-x-1/2 z-10 sm:top-16",
+    style: { "--from-y": "10rem" } as CSSProperties,
+  },
+  1: {
+    className: "top-0 left-0 -rotate-8",
+    style: { "--from-x": "-10rem" } as CSSProperties,
+  },
+  2: {
+    className: "top-0 right-0 rotate-8",
+    style: { "--from-x": "10rem" } as CSSProperties,
+  },
+};
+
+export function GameTable({
+  state,
+  humanId,
+  playerName,
+  children,
+}: GameTableProps) {
   const t = useTranslations("playing");
-  const opponents: PlayerId[] = [1, 2];
+  const turn = currentTurnPlayer(state);
+  const trickDone = state.currentTrick.length === 0;
+  const trick = trickDone ? state.lastTrick : state.currentTrick;
+  const winner =
+    trickDone && trick.length > 0 ? trickWinner(trick, state.trump) : null;
+  const cardsWon = Object.values(state.tricksWon).flat().length;
 
   return (
-    <div className="w-full">
-      <div className="flex justify-center gap-6 sm:gap-10 mb-4">
-        {opponents.map((id) => {
-          const playedCard = state.currentTrick.find((tc) => tc.player === id);
-          const isTurn =
-            state.phase === "playing" &&
-            !playedCard &&
-            expectedTurn(state) === id;
-          return (
-            <div key={id} className="flex flex-col items-center gap-2">
-              <span
-                className={`text-xs sm:text-sm font-medium px-2 py-0.5 rounded-full ${
-                  isTurn
-                    ? "bg-amber-400 text-neutral-900"
-                    : "bg-white/10 text-white/80"
-                }`}
-              >
-                {playerName(id)}
-                {state.dealer === id ? " 🂠" : ""}
-              </span>
-              <div className="flex gap-0.5">
-                {Array.from({ length: Math.min(state.hands[id].length, 7) }).map(
-                  (_, i) => (
-                    <div key={i} className="-ml-6 first:ml-0">
-                      <PlayingCard
-                        card={{ suit: "S", rank: "9", id: `back-${id}-${i}` }}
-                        faceDown
-                        small
-                      />
-                    </div>
-                  )
-                )}
-              </div>
-              {playedCard && (
-                <PlayingCard card={playedCard.card} small />
-              )}
+    <section className="table-felt relative flex flex-1 flex-col rounded-[2.5rem] p-5 sm:rounded-[4rem] sm:p-8">
+      <div className="flex justify-between gap-2">
+        {([1, 2] as PlayerId[]).map((id) => (
+          <div key={id} className="flex flex-col items-center gap-2">
+            <div className="flex h-14 -space-x-7 sm:h-18 sm:-space-x-8">
+              {state.hands[id].map((card) => (
+                <CardBack key={card.id} />
+              ))}
             </div>
-          );
-        })}
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-medium sm:text-sm ${
+                turn === id
+                  ? "animate-turn bg-amber-glow text-night"
+                  : "bg-night/50 text-ivory/80"
+              }`}
+            >
+              {playerName(id)}
+            </span>
+          </div>
+        ))}
       </div>
 
-      <div className="flex flex-col items-center gap-2 mb-4">
-        <div className="flex items-center gap-3 text-white/90 text-sm sm:text-base">
-          <span className="rounded-full bg-white/10 px-3 py-1">
-            {t("trump")}:{" "}
+      <div className="flex min-h-60 flex-1 flex-col items-center justify-center gap-4 py-2 sm:-mt-18">
+        {children ?? (
+          <>
+            <div className="relative h-40 w-52 sm:h-48 sm:w-72">
+              {trick.map(({ player, card }) => (
+                <div
+                  key={card.id}
+                  className={`absolute ${TRICK_SPOTS[player].className}`}
+                >
+                  <div
+                    className="animate-play"
+                    style={TRICK_SPOTS[player].style}
+                  >
+                    <div
+                      className={`rounded-xl transition duration-300 ${
+                        winner === null
+                          ? ""
+                          : winner === player
+                            ? "ring-4 ring-amber-glow"
+                            : "opacity-50"
+                      }`}
+                    >
+                      <PlayingCard card={card} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p aria-live="polite" className="text-sm font-medium text-ivory/90">
+              {turn === humanId
+                ? t("yourTurn")
+                : turn !== null && t("waitingFor", { name: playerName(turn) })}
+            </p>
+          </>
+        )}
+      </div>
+
+      {state.phase === "playing" && (
+        <div className="flex justify-between text-xs text-ivory/80 sm:text-sm">
+          <span className="flex items-center gap-2 rounded-full bg-night/50 px-3 py-1">
             {state.trump ? (
-              <strong className="text-amber-300">
-                {suitLabel(state.trump)}
-              </strong>
+              <>
+                {t("trump")}
+                <strong
+                  key={state.trump}
+                  className="animate-rise text-xl leading-none text-amber-glow"
+                >
+                  {suitLabel(state.trump)}
+                </strong>
+              </>
             ) : (
-              <span className="text-white/60">{t("noTrump")}</span>
+              t("noTrump")
             )}
           </span>
-          {state.phase === "playing" && (
-            <span className="rounded-full bg-white/10 px-3 py-1">
-              {t("trickOf", { n: 7 - Math.ceil(totalCardsInPlay(state) / 3) + 1 })}
-            </span>
-          )}
+          <span className="rounded-full bg-night/50 px-3 py-1">
+            {t("trickOf", { n: cardsWon / 3 + 1 })}
+          </span>
         </div>
-        <div className="flex gap-2 min-h-[6rem] items-center">
-          {state.currentTrick
-            .filter((tc) => tc.player === 0)
-            .map((tc) => <PlayingCard key={tc.card.id} card={tc.card} />)}
-          {state.currentTrick.length === 0 && (
-            <div className="w-14 h-20 sm:w-16 sm:h-24" />
-          )}
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
-}
-
-function totalCardsInPlay(state: GameState): number {
-  return (
-    state.hands[0].length +
-    state.hands[1].length +
-    state.hands[2].length +
-    state.currentTrick.length
-  );
-}
-
-function expectedTurn(state: GameState): PlayerId | null {
-  if (state.trickLeader === null) return null;
-  const n = state.currentTrick.length;
-  let p = state.trickLeader;
-  for (let i = 0; i < n; i++) p = ((p + 1) % 3) as PlayerId;
-  return p;
 }

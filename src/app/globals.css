@@ -1,26 +1,115 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-lora);
+  --color-night: #0b1220;
+  --color-amber-glow: #ffb938;
+  --color-ivory: #fdf8ec;
+  --color-cherry: #c8203a;
+  --animate-play: play 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-deal: deal 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-rise: rise 0.3s ease-out both;
+  --animate-turn: turn 1.6s ease-in-out infinite;
+  --animate-confetti: confetti 3.2s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(60rem 32rem at 50% 40%, #1d5a5c66, transparent 70%),
+    radial-gradient(40rem 28rem at 100% 0%, #ffb93822, transparent 70%),
+    radial-gradient(40rem 28rem at 0% 100%, #c8203a26, transparent 70%),
+    var(--color-night);
+  background-attachment: fixed;
+  color: var(--color-ivory);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-amber-glow);
+  outline-offset: 2px;
+}
+
+@utility panel {
+  @apply rounded-2xl border border-white/10 bg-white/5 shadow-xl shadow-black/30 backdrop-blur-md;
+}
+
+@utility btn-primary {
+  @apply cursor-pointer rounded-full bg-amber-glow px-5 py-2 text-sm font-semibold text-night shadow-lg shadow-amber-glow/25 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/50 disabled:shadow-none;
+}
+
+@utility btn-ghost {
+  @apply cursor-pointer rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium whitespace-nowrap text-ivory transition hover:bg-white/15 active:scale-95;
+}
+
+@utility table-felt {
+  border: 1px solid #ffb93855;
+  background:
+    radial-gradient(ellipse at 50% 30%, #1f7a72, #12494b 55%, #0c2f36);
+  box-shadow:
+    inset 0 0 0 8px #0b122066,
+    inset 0 0 0 9px #ffb93833,
+    inset 0 0 5rem #0008,
+    0 2rem 4rem -1rem #000a;
+}
+
+/* card back: diamonds from a woven Lithuanian sash (juosta) */
+@utility card-back {
+  background-color: var(--color-cherry);
+  background-image:
+    linear-gradient(135deg, var(--color-ivory) 25%, transparent 25%),
+    linear-gradient(225deg, var(--color-ivory) 25%, transparent 25%),
+    linear-gradient(315deg, var(--color-ivory) 25%, transparent 25%),
+    linear-gradient(45deg, var(--color-ivory) 25%, transparent 25%);
+  background-size: 10px 10px;
+  background-position: center;
+}
+
+@keyframes play {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.8);
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-8rem) rotate(-12deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes turn {
+  50% {
+    box-shadow: 0 0 0 6px #ffb93833;
+  }
+}
+
+@keyframes confetti {
+  from {
+    transform: translateY(-10vh) rotate(0);
+  }
+  to {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

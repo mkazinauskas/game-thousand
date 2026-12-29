@@ -98,6 +98,7 @@ export interface GameState {
   marriagesThisRound: Marriage[];
   trickLeader: PlayerId | null;
   currentTrick: TrickCard[];
+  lastTrick: TrickCard[];
   tricksWon: Record<PlayerId, Card[]>;
   roundPoints: Record<PlayerId, number>;
   totalScores: Record<PlayerId, number>;

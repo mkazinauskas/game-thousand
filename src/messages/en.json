@@ -42,7 +42,8 @@
     "title": "Scoreboard",
     "round": "Round",
     "total": "Total",
-    "target": "First to {target} wins"
+    "target": "First to {target} wins",
+    "dealer": "Dealer"
   },
   "log": {
     "title": "Game log",
@@ -67,6 +68,7 @@
   "gameEnd": {
     "title": "Game over",
     "winner": "{player} wins with {score} points!",
+    "youWin": "You win with {score} points!",
     "newGame": "Play again"
   },
   "rules": {

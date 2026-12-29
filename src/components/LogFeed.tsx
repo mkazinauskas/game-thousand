@@ -11,28 +11,34 @@ interface LogFeedProps {
 
 export function LogFeed({ entries, playerName }: LogFeedProps) {
   const t = useTranslations("log");
-  const recent = entries.slice(-8).reverse();
+  const lines = entries
+    .slice(-12)
+    .reverse()
+    .map((entry) => {
+      const params: Record<string, string | number> = { ...entry.params };
+      if (typeof params.player === "number") {
+        params.player = playerName(params.player as PlayerId);
+      }
+      if (typeof params.suit === "string") {
+        params.suit = suitLabel(params.suit as Suit);
+      }
+      return {
+        id: entry.id,
+        text: t(entry.key as Parameters<typeof t>[0], params),
+      };
+    });
 
   return (
-    <div className="rounded-xl bg-black/20 backdrop-blur p-3 sm:p-4 text-white/80 text-xs sm:text-sm max-h-40 overflow-y-auto">
-      <ul className="flex flex-col gap-1">
-        {recent.map((entry) => {
-          const params: Record<string, string | number> = {
-            ...entry.params,
-          };
-          if (typeof params.player === "number") {
-            params.player = playerName(params.player as PlayerId);
-          }
-          if (typeof params.suit === "string") {
-            params.suit = suitLabel(params.suit as Suit);
-          }
-          return (
-            <li key={entry.id}>
-              {t(entry.key as Parameters<typeof t>[0], params)}
-            </li>
-          );
-        })}
+    <details className="panel px-4 py-2.5 text-xs text-ivory/80 sm:text-sm">
+      <summary className="cursor-pointer">
+        <span className="font-medium text-ivory">{t("title")}:</span>{" "}
+        {lines[0]?.text}
+      </summary>
+      <ul className="mt-2 flex max-h-40 flex-col gap-1 overflow-y-auto">
+        {lines.slice(1).map((line) => (
+          <li key={line.id}>{line.text}</li>
+        ))}
       </ul>
-    </div>
+    </details>
   );
 }

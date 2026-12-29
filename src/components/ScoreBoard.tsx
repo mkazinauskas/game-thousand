@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { GameState, PlayerId } from "@/lib/game/types";
+import { currentTurnPlayer } from "@/lib/game/engine";
 import { WINNING_SCORE } from "@/lib/game/rules";
+import { GameState, PlayerId } from "@/lib/game/types";
 
 interface ScoreBoardProps {
   state: GameState;
@@ -11,39 +12,51 @@ interface ScoreBoardProps {
 
 export function ScoreBoard({ state, playerName }: ScoreBoardProps) {
   const t = useTranslations("score");
-  const players: PlayerId[] = [0, 1, 2];
+  const turn = currentTurnPlayer(state);
 
   return (
-    <div className="rounded-xl bg-white/10 backdrop-blur p-3 sm:p-4 text-white">
-      <div className="flex items-center justify-between mb-2">
-        <h2 className="text-sm sm:text-base font-semibold">{t("title")}</h2>
-        <span className="text-xs text-white/60">
-          {t("target", { target: WINNING_SCORE })}
-        </span>
-      </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
-        {players.map((id) => (
+    <section
+      aria-label={`${t("title")}. ${t("target", { target: WINNING_SCORE })}`}
+      className="grid grid-cols-3 gap-2 sm:gap-4"
+    >
+      {state.players.map(({ id }) => {
+        const score = state.totalScores[id];
+        const progress = Math.min(Math.max(score / WINNING_SCORE, 0), 1);
+        return (
           <div
             key={id}
-            className={`rounded-lg p-2 ${
-              state.declarer === id ? "bg-amber-400/20" : "bg-white/5"
+            className={`panel p-2.5 transition sm:p-4 ${
+              turn === id ? "border-amber-glow/70 bg-amber-glow/10" : ""
             }`}
           >
-            <div className="text-xs sm:text-sm font-medium truncate">
-              {playerName(id)}
+            <div className="flex items-center justify-between gap-1 text-xs sm:text-sm">
+              <span className="truncate font-medium">{playerName(id)}</span>
               {state.dealer === id && (
-                <span className="ml-1 text-white/50">•D</span>
+                <span className="hidden shrink-0 text-ivory/60 sm:inline">
+                  {t("dealer")}
+                </span>
               )}
             </div>
-            <div className="text-lg sm:text-xl font-bold tabular-nums">
-              {state.totalScores[id]}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <strong className="font-display text-2xl tabular-nums sm:text-3xl">
+                {score}
+              </strong>
+              <span className="text-xs text-ivory/70 tabular-nums">
+                +{state.roundPoints[id]}
+                {state.declarer === id && (
+                  <span className="text-amber-glow"> / {state.finalBid}</span>
+                )}
+              </span>
             </div>
-            <div className="text-[10px] sm:text-xs text-white/50">
-              {t("round")}: {state.roundPoints[id]}
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full rounded-full bg-linear-to-r from-cherry to-amber-glow transition-[width] duration-700"
+                style={{ width: `${progress * 100}%` }}
+              />
             </div>
           </div>
-        ))}
-      </div>
-    </div>
+        );
+      })}
+    </section>
   );
 }

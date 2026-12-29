@@ -10,15 +10,16 @@ export function LanguageSwitcher() {
   const router = useRouter();
 
   return (
-    <div className="flex rounded-full bg-white/10 p-0.5 text-xs sm:text-sm">
+    <div className="flex rounded-full border border-white/15 bg-white/5 p-1 text-sm">
       {routing.locales.map((loc) => (
         <button
           key={loc}
+          aria-pressed={loc === locale}
           onClick={() => router.replace(pathname, { locale: loc })}
-          className={`px-2.5 py-1 rounded-full font-medium uppercase transition-colors ${
+          className={`cursor-pointer rounded-full px-2.5 py-1 font-medium uppercase transition ${
             loc === locale
-              ? "bg-amber-400 text-neutral-900"
-              : "text-white/70 hover:text-white"
+              ? "bg-amber-glow text-night"
+              : "text-ivory/70 hover:text-ivory"
           }`}
         >
           {loc}

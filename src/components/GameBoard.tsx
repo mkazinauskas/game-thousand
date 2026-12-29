@@ -9,11 +9,12 @@ import {
 } from "@/lib/game/engine";
 import { legalMoves } from "@/lib/game/rules";
 import { aiChooseAction } from "@/lib/game/ai";
-import { PlayerId, PlayerInfo } from "@/lib/game/types";
+import { Card, PlayerId, PlayerInfo } from "@/lib/game/types";
 import { GameTable } from "./GameTable";
 import { Hand } from "./Hand";
 import { BiddingPanel } from "./BiddingPanel";
 import { BuryPanel } from "./BuryPanel";
+import { RoundEndPanel } from "./RoundEndPanel";
 import { ScoreBoard } from "./ScoreBoard";
 import { LogFeed } from "./LogFeed";
 import { RulesModal } from "./RulesModal";
@@ -31,8 +32,6 @@ const PLAYERS: PlayerInfo[] = [
 export function GameBoard() {
   const t = useTranslations("app");
   const tPlayers = useTranslations("players");
-  const tRoundEnd = useTranslations("roundEnd");
-  const tGameEnd = useTranslations("gameEnd");
   const [state, dispatch] = useReducer(reducer, undefined, () =>
     createInitialGame(PLAYERS)
   );
@@ -55,32 +54,40 @@ export function GameBoard() {
     return () => clearTimeout(timer);
   }, [state]);
 
-  const humanLegalMoves = useMemo(() => {
-    if (state.phase !== "playing" || currentTurnPlayer(state) !== HUMAN_ID) {
-      return [];
-    }
-    return legalMoves(state.hands[HUMAN_ID], state.currentTrick, state.trump);
-  }, [state]);
+  const isHumanTurn = currentTurnPlayer(state) === HUMAN_ID;
+  const humanLegalMoves = legalMoves(
+    state.hands[HUMAN_ID],
+    state.currentTrick,
+    state.trump
+  );
+
+  let selectCard: ((card: Card) => void) | undefined;
+  if (isHumanTurn && state.phase === "burying") {
+    selectCard = (card) =>
+      dispatch({ type: "TOGGLE_BURY_CARD", cardId: card.id });
+  } else if (isHumanTurn && state.phase === "playing") {
+    selectCard = (card) =>
+      dispatch({ type: "PLAY_CARD", player: HUMAN_ID, cardId: card.id });
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-950 via-emerald-900 to-emerald-950 flex flex-col">
-      <header className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:px-6">
+    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 overflow-x-clip px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
+      <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-white text-lg sm:text-2xl font-bold leading-tight">
+          <h1 className="font-display text-2xl leading-tight font-bold text-amber-glow sm:text-4xl">
             {t("title")}
           </h1>
-          <p className="text-white/50 text-xs sm:text-sm">{t("subtitle")}</p>
+          <p className="hidden text-sm text-ivory/70 sm:block">
+            {t("subtitle")}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setShowRules(true)}
-            className="rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm px-3 py-1.5 whitespace-nowrap"
-          >
+          <button onClick={() => setShowRules(true)} className="btn-ghost">
             {t("howToPlay")}
           </button>
           <button
             onClick={() => dispatch({ type: "NEW_GAME" })}
-            className="rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm px-3 py-1.5 whitespace-nowrap"
+            className="btn-ghost"
           >
             {t("newGame")}
           </button>
@@ -88,105 +95,56 @@ export function GameBoard() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col gap-4 px-4 pb-6 sm:px-6 max-w-3xl mx-auto w-full">
+      <main className="flex flex-1 flex-col gap-3 sm:gap-4">
         <ScoreBoard state={state} playerName={playerName} />
 
-        <GameTable state={state} playerName={playerName} />
-
-        {state.phase === "bidding" && (
-          <BiddingPanel
-            state={state}
-            humanId={HUMAN_ID}
-            playerName={playerName}
-            onBid={(amount) =>
-              dispatch({ type: "BID", player: HUMAN_ID, amount })
-            }
-          />
-        )}
-
-        {state.phase === "burying" && (
-          <BuryPanel
-            state={state}
-            humanId={HUMAN_ID}
-            playerName={playerName}
-            onToggle={(cardId) => dispatch({ type: "TOGGLE_BURY_CARD", cardId })}
-            onConfirm={() =>
-              dispatch({
-                type: "CONFIRM_BURY",
-                cardIds: state.buryingSelection,
-              })
-            }
-          />
-        )}
-
-        {(state.phase === "roundEnd" || state.phase === "gameEnd") && (
-          <div className="rounded-xl bg-white/10 backdrop-blur p-4 flex flex-col gap-3 items-center text-center">
-            <h2 className="text-lg font-semibold text-white">
-              {state.phase === "gameEnd"
-                ? tGameEnd("title")
-                : tRoundEnd("title", { round: state.round })}
-            </h2>
-            {state.history.length > 0 && (
-              <p className="text-white/80 text-sm">
-                {(() => {
-                  const last = state.history[state.history.length - 1];
-                  return last.made
-                    ? tRoundEnd("made", {
-                        player: playerName(last.declarer),
-                        amount: last.bid,
-                      })
-                    : tRoundEnd("failed", {
-                        player: playerName(last.declarer),
-                        amount: last.bid,
-                      });
-                })()}
-              </p>
-            )}
-            {state.phase === "gameEnd" && state.winner !== null && (
-              <p className="text-amber-300 font-semibold">
-                {tGameEnd("winner", {
-                  player: playerName(state.winner),
-                  score: state.totalScores[state.winner],
-                })}
-              </p>
-            )}
-            <button
-              onClick={() =>
+        <GameTable state={state} humanId={HUMAN_ID} playerName={playerName}>
+          {state.phase === "bidding" ? (
+            <BiddingPanel
+              state={state}
+              humanId={HUMAN_ID}
+              playerName={playerName}
+              onBid={(amount) =>
+                dispatch({ type: "BID", player: HUMAN_ID, amount })
+              }
+            />
+          ) : state.phase === "burying" ? (
+            <BuryPanel
+              state={state}
+              humanId={HUMAN_ID}
+              playerName={playerName}
+              onConfirm={() =>
+                dispatch({
+                  type: "CONFIRM_BURY",
+                  cardIds: state.buryingSelection,
+                })
+              }
+            />
+          ) : state.phase === "playing" ? undefined : (
+            <RoundEndPanel
+              state={state}
+              humanId={HUMAN_ID}
+              playerName={playerName}
+              onContinue={() =>
                 dispatch({
                   type: state.phase === "gameEnd" ? "NEW_GAME" : "NEXT_ROUND",
                 })
               }
-              className="rounded-full bg-amber-400 hover:bg-amber-300 text-neutral-900 font-semibold px-5 py-1.5 text-sm shadow"
-            >
-              {state.phase === "gameEnd"
-                ? tGameEnd("newGame")
-                : tRoundEnd("continue")}
-            </button>
-          </div>
-        )}
-
-        {state.phase !== "burying" && (
-          <div className="mt-auto pt-2">
-            <Hand
-              cards={state.hands[HUMAN_ID]}
-              playable={
-                state.phase === "playing"
-                  ? (card) => humanLegalMoves.some((c) => c.id === card.id)
-                  : undefined
-              }
-              onSelect={
-                state.phase === "playing" && humanLegalMoves.length > 0
-                  ? (card) =>
-                      dispatch({
-                        type: "PLAY_CARD",
-                        player: HUMAN_ID,
-                        cardId: card.id,
-                      })
-                  : undefined
-              }
             />
-          </div>
-        )}
+          )}
+        </GameTable>
+
+        <Hand
+          key={state.round}
+          cards={state.hands[HUMAN_ID]}
+          playable={
+            isHumanTurn && state.phase === "playing"
+              ? (card) => humanLegalMoves.includes(card)
+              : undefined
+          }
+          selected={state.buryingSelection}
+          onSelect={selectCard}
+        />
 
         <LogFeed entries={state.log} playerName={playerName} />
       </main>

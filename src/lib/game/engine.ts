@@ -49,6 +49,7 @@ function dealNewRound(state: GameState): GameState {
     marriagesThisRound: [],
     trickLeader: null,
     currentTrick: [],
+    lastTrick: [],
     tricksWon: { 0: [], 1: [], 2: [] },
     roundPoints: { 0: 0, 1: 0, 2: 0 },
     buryingSelection: [],
@@ -80,6 +81,7 @@ export function createInitialGame(players: PlayerInfo[]): GameState {
     marriagesThisRound: [],
     trickLeader: null,
     currentTrick: [],
+    lastTrick: [],
     tricksWon: { 0: [], 1: [], 2: [] },
     roundPoints: { 0: 0, 1: 0, 2: 0 },
     totalScores: { 0: 0, 1: 0, 2: 0 },
@@ -282,6 +284,7 @@ function playCard(state: GameState, player: PlayerId, cardId: string): GameState
       [winner]: [...nextState.tricksWon[winner], ...currentTrick.map((tc) => tc.card)],
     },
     currentTrick: [],
+    lastTrick: currentTrick,
     trickLeader: winner,
     log: [...nextState.log, makeLog("trickWon", { player: winner, amount: points })],
   };

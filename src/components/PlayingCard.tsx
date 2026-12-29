@@ -1,58 +1,56 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Card, Rank } from "@/lib/game/types";
+import { Card } from "@/lib/game/types";
 import { suitLabel } from "@/lib/game/rules";
 
 const RED_SUITS = new Set(["H", "D"]);
 
 interface PlayingCardProps {
   card: Card;
-  faceDown?: boolean;
   selected?: boolean;
   disabled?: boolean;
-  small?: boolean;
   onClick?: () => void;
 }
 
 export function PlayingCard({
   card,
-  faceDown,
   selected,
   disabled,
-  small,
   onClick,
 }: PlayingCardProps) {
   const t = useTranslations("card");
-  const isRed = RED_SUITS.has(card.suit);
-  const sizeClasses = small
-    ? "w-10 h-14 text-xs"
-    : "w-14 h-20 sm:w-16 sm:h-24 text-sm sm:text-base";
-
-  if (faceDown) {
-    return (
-      <div
-        className={`${sizeClasses} rounded-md sm:rounded-lg border-2 border-emerald-900 bg-gradient-to-br from-emerald-700 to-emerald-900 shadow-md flex items-center justify-center`}
-      >
-        <div className="w-2/3 h-2/3 rounded border border-emerald-400/40" />
-      </div>
-    );
-  }
+  const rank = t(`ranks.${card.rank}`);
+  const suit = suitLabel(card.suit);
+  const canPlay = Boolean(onClick) && !disabled;
 
   return (
     <button
       type="button"
-      disabled={disabled || !onClick}
+      disabled={!canPlay}
       onClick={onClick}
-      className={`${sizeClasses} rounded-md sm:rounded-lg bg-white shadow-md flex flex-col items-center justify-center font-bold select-none transition-transform
-        ${isRed ? "text-red-600" : "text-neutral-900"}
-        ${selected ? "-translate-y-3 ring-2 ring-amber-400" : ""}
-        ${onClick && !disabled ? "cursor-pointer hover:-translate-y-2 active:translate-y-0" : "cursor-default"}
-        ${disabled ? "opacity-60" : ""}
+      aria-label={`${rank} ${t(card.suit)}`}
+      aria-pressed={selected}
+      className={`relative h-24 w-16 shrink-0 rounded-lg bg-linear-to-br from-white to-ivory font-display font-bold shadow-lg shadow-black/40 transition duration-200 select-none sm:h-32 sm:w-22 sm:rounded-xl
+        ${RED_SUITS.has(card.suit) ? "text-cherry" : "text-night"}
+        ${selected ? "-translate-y-5 ring-4 ring-amber-glow" : "ring-1 ring-black/10"}
+        ${canPlay ? "cursor-pointer hover:-translate-y-4 hover:shadow-2xl" : ""}
+        ${disabled ? "brightness-60" : ""}
       `}
     >
-      <span className="leading-none">{t(`ranks.${card.rank}` as `ranks.${Rank}`)}</span>
-      <span className="leading-none text-lg sm:text-xl">{suitLabel(card.suit)}</span>
+      <span className="absolute top-1 left-1.5 flex flex-col items-center text-base leading-none sm:top-2 sm:left-2 sm:text-xl">
+        {rank}
+        <span className="text-sm sm:text-base">{suit}</span>
+      </span>
+      <span className="absolute right-1.5 bottom-1.5 text-3xl leading-none sm:right-2.5 sm:bottom-2.5 sm:text-5xl">
+        {suit}
+      </span>
     </button>
+  );
+}
+
+export function CardBack() {
+  return (
+    <div className="card-back h-14 w-10 shrink-0 rounded-md border-2 border-ivory shadow-md shadow-black/40 sm:h-18 sm:w-12" />
   );
 }

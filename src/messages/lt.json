@@ -42,7 +42,8 @@
     "title": "Rezultatai",
     "round": "Raundas",
     "total": "Iš viso",
-    "target": "Pirmas iki {target} laimi"
+    "target": "Pirmas iki {target} laimi",
+    "dealer": "Dalintojas"
   },
   "log": {
     "title": "Žaidimo eiga",
@@ -67,6 +68,7 @@
   "gameEnd": {
     "title": "Žaidimas baigtas",
     "winner": "{player} laimi su {score} taškų!",
+    "youWin": "Jūs laimėjote su {score} taškų!",
     "newGame": "Žaisti iš naujo"
   },
   "rules": {

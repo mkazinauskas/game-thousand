@@ -19,50 +19,48 @@ export function BiddingPanel({
   onBid,
 }: BiddingPanelProps) {
   const t = useTranslations("bidding");
-  const isYourTurn = state.bidding.turn === humanId;
-  const floor =
-    state.bidding.currentBid > 0
-      ? state.bidding.currentBid + BID_STEP
-      : MIN_BID;
+  const { currentBid, highBidder, turn } = state.bidding;
+  const floor = currentBid > 0 ? currentBid + BID_STEP : MIN_BID;
   const options = Array.from({ length: 4 }, (_, i) => floor + i * BID_STEP);
-  const estimate = estimateHandStrength(state.hands[humanId]);
 
   return (
-    <div className="rounded-xl bg-white/10 backdrop-blur p-4 flex flex-col gap-3 items-center text-center">
-      <h2 className="text-lg font-semibold text-white">{t("title")}</h2>
-      <p className="text-white/80 text-sm">
-        {state.bidding.currentBid > 0
-          ? `${t("currentBid")}: ${state.bidding.currentBid} (${
-              state.bidding.highBidder !== null
-                ? playerName(state.bidding.highBidder)
-                : ""
-            })`
-          : t("noBidYet")}
+    <div className="flex animate-rise flex-col items-center gap-3 text-center">
+      <h2 className="text-sm font-medium text-ivory/80">
+        {highBidder === null
+          ? t("noBidYet")
+          : `${t("currentBid")}: ${playerName(highBidder)}`}
+      </h2>
+      <p
+        key={currentBid}
+        className="animate-rise font-display text-6xl font-bold text-amber-glow tabular-nums sm:text-7xl"
+      >
+        {currentBid || "—"}
       </p>
-      <p className="text-white/60 text-xs">
-        {t("handValue", { value: estimate })}
-      </p>
-      {isYourTurn ? (
-        <div className="flex flex-wrap justify-center gap-2">
-          {options.map((amount) => (
-            <button
-              key={amount}
-              onClick={() => onBid(amount)}
-              className="rounded-full bg-amber-400 hover:bg-amber-300 text-neutral-900 font-semibold px-4 py-1.5 text-sm shadow"
-            >
-              {t("bid", { amount })}
+      {turn === humanId ? (
+        <>
+          <div className="flex flex-wrap justify-center gap-2">
+            {options.map((amount) => (
+              <button
+                key={amount}
+                onClick={() => onBid(amount)}
+                className="btn-primary"
+              >
+                {t("bid", { amount })}
+              </button>
+            ))}
+            <button onClick={() => onBid("pass")} className="btn-ghost">
+              {t("pass")}
             </button>
-          ))}
-          <button
-            onClick={() => onBid("pass")}
-            className="rounded-full bg-white/20 hover:bg-white/30 text-white font-semibold px-4 py-1.5 text-sm"
-          >
-            {t("pass")}
-          </button>
-        </div>
+          </div>
+          <p className="text-xs text-ivory/70">
+            {t("handValue", {
+              value: estimateHandStrength(state.hands[humanId]),
+            })}
+          </p>
+        </>
       ) : (
-        <p className="text-white/70 text-sm italic">
-          {t("waitingFor", { name: playerName(state.bidding.turn) })}
+        <p aria-live="polite" className="text-sm text-ivory/80">
+          {t("waitingFor", { name: playerName(turn) })}
         </p>
       )}
     </div>
