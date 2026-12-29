@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -16,6 +16,8 @@ const lora = Lora({
   subsets: ["latin", "latin-ext"],
 });
 
+export const viewport: Viewport = { themeColor: "#0b1220" };
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -28,7 +30,8 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "app" });
   return {
-    title: t("title"),
+    metadataBase: new URL("https://1000.apps-01.modakoda.eu"),
+    title: t("pageTitle"),
     description: t("subtitle"),
   };
 }
