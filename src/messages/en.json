@@ -6,6 +6,11 @@
     "howToPlay": "How to play",
     "close": "Close"
   },
+  "notFound": {
+    "title": "This card isn't in the deck",
+    "text": "There is no page at this address. The game is still waiting for you.",
+    "back": "Back to the table"
+  },
   "botLevel": {
     "title": "Choose bot level",
     "easy": { "name": "Easy", "hint": "Plays random cards" },

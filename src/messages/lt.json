@@ -6,6 +6,11 @@
     "howToPlay": "Kaip žaisti",
     "close": "Uždaryti"
   },
+  "notFound": {
+    "title": "Tokios kortos kaladėje nėra",
+    "text": "Šiuo adresu puslapio nėra. Žaidimas jūsų vis dar laukia.",
+    "back": "Grįžti prie stalo"
+  },
   "botLevel": {
     "title": "Pasirinkite robotų lygį",
     "easy": { "name": "Lengvas", "hint": "Žaidžia atsitiktines kortas" },
