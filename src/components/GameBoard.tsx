@@ -9,7 +9,7 @@ import {
 } from "@/lib/game/engine";
 import { legalMoves } from "@/lib/game/rules";
 import { chooseBotAction } from "@/lib/game/bots";
-import { Card, PlayerId, PlayerInfo } from "@/lib/game/types";
+import { Card, GameState, PlayerId, PlayerInfo } from "@/lib/game/types";
 import { GameTable } from "./GameTable";
 import { Hand } from "./Hand";
 import { BiddingPanel } from "./BiddingPanel";
@@ -30,15 +30,26 @@ const PLAYERS: PlayerInfo[] = [
   { id: 2, name: "bot2", isHuman: false },
 ];
 
+// switching language remounts the page; kept here, the game carries on
+let kept: { state: GameState; choosingLevel: boolean } | undefined;
+
 export function GameBoard() {
   const t = useTranslations("app");
   const tPlayers = useTranslations("players");
-  const [state, dispatch] = useReducer(reducer, undefined, () =>
-    createInitialGame(PLAYERS)
+  const [state, dispatch] = useReducer(
+    reducer,
+    undefined,
+    () => kept?.state ?? createInitialGame(PLAYERS)
   );
   const [showRules, setShowRules] = useState(false);
   // open on the first visit too, so the first game also gets a chosen level
-  const [choosingLevel, setChoosingLevel] = useState(true);
+  const [choosingLevel, setChoosingLevel] = useState(
+    kept?.choosingLevel ?? true
+  );
+
+  useEffect(() => {
+    kept = { state, choosingLevel };
+  }, [state, choosingLevel]);
 
   const playerName = useMemo(
     () => (id: PlayerId) => tPlayers(PLAYERS[id].name as "you" | "bot1" | "bot2"),
