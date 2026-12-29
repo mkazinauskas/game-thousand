@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-alegreya-sans);
   --font-display: var(--font-lora);
   --color-night: #0b1220;
   --color-amber-glow: #ffb938;
@@ -26,7 +26,9 @@ body {
     var(--color-night);
   background-attachment: fixed;
   color: var(--color-ivory);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 1.0625rem;
+  font-feature-settings: "lnum";
+  font-family: var(--font-alegreya-sans), sans-serif;
 }
 
 :focus-visible {
@@ -67,6 +69,11 @@ body {
     linear-gradient(45deg, var(--color-ivory) 25%, transparent 25%);
   background-size: 10px 10px;
   background-position: center;
+}
+
+/* the same sash, as a band across the top of every page */
+@utility sash {
+  @apply card-back h-2.5 w-full shrink-0 border-b border-amber-glow/60;
 }
 
 @keyframes play {

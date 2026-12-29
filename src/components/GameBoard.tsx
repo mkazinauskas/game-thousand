@@ -88,7 +88,7 @@ export function GameBoard() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-3 overflow-x-clip px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
+    <div className="mx-auto flex w-full flex-1 max-w-5xl flex-col gap-3 overflow-x-clip px-3 py-3 sm:gap-4 sm:px-6 sm:py-5">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <Image src={icon} alt="" unoptimized className="size-9 sm:size-14" />

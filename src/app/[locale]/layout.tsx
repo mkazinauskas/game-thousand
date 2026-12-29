@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Lora, Geist } from "next/font/google";
+import { Alegreya_Sans, Lora } from "next/font/google";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const alegreyaSans = Alegreya_Sans({
+  variable: "--font-alegreya-sans",
+  weight: ["400", "500", "700"],
   subsets: ["latin", "latin-ext"],
 });
 
@@ -52,9 +53,10 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${lora.variable} h-full antialiased`}
+      className={`${alegreyaSans.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <div aria-hidden className="sash" />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
