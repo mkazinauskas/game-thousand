@@ -53,7 +53,7 @@ export function GameTable({
       <div className="flex justify-between gap-2">
         {([1, 2] as PlayerId[]).map((id) => (
           <div key={id} className="flex flex-col items-center gap-2">
-            <div className="flex h-14 -space-x-7 sm:h-18 sm:-space-x-8">
+            <div className="flex h-[56px] -space-x-[28px] sm:h-[72px] sm:-space-x-[32px]">
               {state.hands[id].map((card) => (
                 <CardBack key={card.id} />
               ))}
@@ -74,7 +74,7 @@ export function GameTable({
       <div className="flex min-h-60 flex-1 flex-col items-center justify-center gap-4 py-2 sm:-mt-18">
         {children ?? (
           <>
-            <div className="relative h-40 w-52 sm:h-48 sm:w-72">
+            <div className="relative h-40 w-52 max-w-full sm:h-48 sm:w-72">
               {trick.map(({ player, card }) => (
                 <div
                   key={card.id}

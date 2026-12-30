@@ -58,8 +58,9 @@ export function PlayingCard({
   );
 }
 
+// sized in px: there is nothing to read, and two fans must fit a phone at any text size
 export function CardBack() {
   return (
-    <div className="card-back h-14 w-10 shrink-0 rounded-md border-2 border-ivory shadow-md shadow-black/40 sm:h-18 sm:w-12" />
+    <div className="card-back h-[56px] w-[40px] shrink-0 rounded-md border-2 border-ivory shadow-md shadow-black/40 sm:h-[72px] sm:w-[48px]" />
   );
 }

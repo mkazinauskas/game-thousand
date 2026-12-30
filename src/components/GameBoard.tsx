@@ -22,6 +22,7 @@ import { LogFeed } from "./LogFeed";
 import { RulesModal } from "./RulesModal";
 import { NewGameModal } from "./NewGameModal";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { TextSizeSwitcher } from "./TextSizeSwitcher";
 
 const HUMAN_ID: PlayerId = 0;
 const AI_DELAY_MS = 900;
@@ -108,6 +109,7 @@ export function GameBoard() {
           <button onClick={() => setChoosingLevel(true)} className="btn-ghost">
             {t("newGame")}
           </button>
+          <TextSizeSwitcher />
           <LanguageSwitcher />
         </div>
       </header>

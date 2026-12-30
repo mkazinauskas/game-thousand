@@ -7,6 +7,7 @@
     "howToPlay": "Kaip žaisti",
     "close": "Uždaryti"
   },
+  "textSize": { "title": "Teksto dydis" },
   "notFound": {
     "title": "Tokios kortos kaladėje nėra",
     "text": "Šiuo adresu puslapio nėra. Žaidimas jūsų vis dar laukia.",

@@ -24,7 +24,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
       className="m-auto max-h-[80vh] w-full max-w-lg rounded-3xl border border-amber-glow/30 bg-night text-ivory shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
       <div className="p-6">
-        <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <h2 id="modal-title" className="font-display text-2xl font-bold">
             {title}
           </h2>
