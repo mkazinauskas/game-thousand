@@ -1,11 +1,24 @@
 import { aiChooseAction } from "./ai";
 import { shuffle } from "./deck";
-import { currentTurnPlayer, GameAction, reducer } from "./engine";
-import { BID_STEP, legalMoves, MIN_BID, nextPlayer } from "./rules";
+import {
+  currentTurnPlayer,
+  GameAction,
+  reducer,
+  winningBid,
+} from "./engine";
+import {
+  BID_STEP,
+  legalMoves,
+  MIN_BID,
+  nextPlayer,
+  WINNING_SCORE,
+} from "./rules";
 import { BotLevel, Card, GameState, PlayerId } from "./types";
 
 /** Practice rounds a bot may play in its head before each move. */
 const PRACTICE_ROUNDS = { hard: 60, expert: 600 };
+/** Practice rounds before raising the bid; measured: 60 gain less per raise, 600 no more. */
+const RAISE_PRACTICE_ROUNDS = 200;
 /** Winning the whole game is worth more than any single round. */
 const GAME_WIN_VALUE = 500;
 
@@ -17,12 +30,13 @@ export function chooseBotAction(state: GameState): GameAction | null {
 const LEVELS: Record<BotLevel, (state: GameState) => GameAction | null> = {
   easy: (state) =>
     state.phase === "playing" ? randomCard(state) : aiChooseAction(state),
-  medium: aiChooseAction,
+  medium: (state) => raiseByPractice(state) ?? aiChooseAction(state),
   hard: (state) =>
     state.phase === "playing"
       ? bestByPractice(state, PRACTICE_ROUNDS.hard)
-      : aiChooseAction(state),
-  expert: (state) => bestByPractice(state, PRACTICE_ROUNDS.expert),
+      : (raiseByPractice(state) ?? aiChooseAction(state)),
+  expert: (state) =>
+    raiseByPractice(state) ?? bestByPractice(state, PRACTICE_ROUNDS.expert),
 };
 
 function randomCard(state: GameState): GameAction | null {
@@ -78,6 +92,30 @@ function bestByPractice(state: GameState, rounds: number): GameAction | null {
   return actions[totals.indexOf(Math.max(...totals))];
 }
 
+/** After taking the widow: a higher bid if one is worth more on average, else null. */
+function raiseByPractice(state: GameState): GameAction | null {
+  const player = state.declarer;
+  if (state.phase !== "burying" || player === null) return null;
+  // already raised: go on to burying
+  if (state.finalBid > winningBid(state.bidding)) return null;
+
+  const points = Array.from({ length: RAISE_PRACTICE_ROUNDS }, () => {
+    const end = finishRound(guessHiddenCards(state, player));
+    return end.history[end.history.length - 1].declarerPoints;
+  });
+  const worth = (bid: number) => {
+    const winsGame = state.totalScores[player] + bid >= WINNING_SCORE;
+    const gain = winsGame ? bid + GAME_WIN_VALUE : bid;
+    return points.reduce((sum, p) => sum + (p >= bid ? gain : -bid), 0);
+  };
+
+  let best = state.finalBid;
+  for (let bid = best + BID_STEP; bid <= Math.max(...points); bid += BID_STEP) {
+    if (worth(bid) > worth(best)) best = bid;
+  }
+  return best > state.finalBid ? { type: "SET_FINAL_BID", amount: best } : null;
+}
+
 /** Redeals every card the player cannot see, so bots never use the real hidden cards. */
 function guessHiddenCards(state: GameState, player: PlayerId): GameState {
   const left = nextPlayer(player);
@@ -102,12 +140,18 @@ function guessHiddenCards(state: GameState, player: PlayerId): GameState {
   };
 }
 
-/** Finishes the round with medium play; returns how much the player gained on the others. */
-function playOutRound(start: GameState, player: PlayerId): number {
+/** Finishes the round with simple, sensible play by everyone. */
+function finishRound(start: GameState): GameState {
   let state = start;
   for (let a = aiChooseAction(state); a; a = aiChooseAction(state)) {
     state = reducer(state, a);
   }
+  return state;
+}
+
+/** Finishes the round; returns how much the player gained on the others. */
+function playOutRound(start: GameState, player: PlayerId): number {
+  const state = finishRound(start);
   const gain = (p: PlayerId) => state.totalScores[p] - start.totalScores[p];
   const left = nextPlayer(player);
   const ahead = gain(player) - (gain(left) + gain(nextPlayer(left))) / 2;
