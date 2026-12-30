@@ -2,7 +2,7 @@
 
 The classic Lithuanian trick-taking card game for one player against two bots, in Lithuanian and English.
 
-**Play: [1000.apps-01.modakoda.eu](https://1000.apps-01.modakoda.eu)**
+**Play: [mkazinauskas.github.io/game-thousand](https://mkazinauskas.github.io/game-thousand/)**
 
 - Three players, 24 cards, first to 1000 points. The full rules are in the game under "How to play".
 - Four bot levels, from Easy (random cards) to Expert (plays out hundreds of possible deals before each move). Bots never look at hidden cards.
@@ -22,4 +22,4 @@ npm run dev
 
 ## Deploy
 
-Every push to `main` is built from the `Dockerfile` and deployed by Coolify. The build runs the tests first, so a failing test stops the deployment.
+Every push to `main` is built as a static site and deployed to GitHub Pages by `.github/workflows/pages.yml`. The workflow runs the tests first, so a failing test stops the deployment.
