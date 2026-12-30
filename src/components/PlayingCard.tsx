@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Card } from "@/lib/game/types";
 import { suitLabel } from "@/lib/game/rules";
+import { CourtPicture, hasPicture } from "./CourtPicture";
 
 const RED_SUITS = new Set(["H", "D"]);
 
@@ -22,6 +23,7 @@ export function PlayingCard({
   const t = useTranslations("card");
   const rank = t(`ranks.${card.rank}`);
   const suit = suitLabel(card.suit);
+  const picture = hasPicture(card.rank);
   const canPlay = Boolean(onClick) && !disabled;
 
   return (
@@ -38,13 +40,20 @@ export function PlayingCard({
         ${disabled ? "brightness-60" : ""}
       `}
     >
+      {picture && <CourtPicture rank={card.rank} />}
       <span className="absolute top-1 left-1.5 flex flex-col items-center text-base leading-none sm:top-2 sm:left-2 sm:text-xl">
         {rank}
-        <span className="text-sm sm:text-base">{suit}</span>
+        <span
+          className={picture ? "text-xl sm:text-3xl" : "text-sm sm:text-base"}
+        >
+          {suit}
+        </span>
       </span>
-      <span className="absolute right-1.5 bottom-1.5 text-3xl leading-none sm:right-2.5 sm:bottom-2.5 sm:text-5xl">
-        {suit}
-      </span>
+      {!picture && (
+        <span className="absolute right-1.5 bottom-1.5 text-3xl leading-none sm:right-2.5 sm:bottom-2.5 sm:text-5xl">
+          {suit}
+        </span>
+      )}
     </button>
   );
 }
