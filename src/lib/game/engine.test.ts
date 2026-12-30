@@ -260,6 +260,27 @@ describe("burying", () => {
     expect(s.buryingSelection).toEqual([]);
   });
 
+  it("lets the declarer raise the bid until the cards are buried", () => {
+    let s = toBuryingPhase();
+    const declarer = s.declarer!;
+    s = reducer(s, { type: "SET_FINAL_BID", amount: 120 });
+    s = reducer(s, { type: "SET_FINAL_BID", amount: 115 });
+    expect(s.finalBid).toBe(115);
+
+    // below the winning bid, or off the bid step
+    expect(reducer(s, { type: "SET_FINAL_BID", amount: 95 })).toBe(s);
+    expect(reducer(s, { type: "SET_FINAL_BID", amount: 118 })).toBe(s);
+
+    const ids = s.hands[declarer].slice(0, 3).map((c) => c.id);
+    s = reducer(s, { type: "CONFIRM_BURY", cardIds: ids });
+    expect(s.finalBid).toBe(115);
+    expect(s.log.at(-2)).toMatchObject({
+      key: "bidRaised",
+      params: { player: declarer, amount: 115 },
+    });
+    expect(reducer(s, { type: "SET_FINAL_BID", amount: 130 })).toBe(s);
+  });
+
   it("CONFIRM_BURY is a no-op outside the burying phase", () => {
     const s = createInitialGame(players); // still bidding
     const next = reducer(s, {

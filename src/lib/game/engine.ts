@@ -112,8 +112,14 @@ function nextActiveBidder(bidding: BidState, from: PlayerId): PlayerId {
   return p;
 }
 
+/** The bid that won the auction; the declarer may raise it but never go below it. */
+export function winningBid(bidding: BidState): number {
+  return bidding.currentBid || MIN_BID;
+}
+
 export type GameAction =
   | { type: "BID"; player: PlayerId; amount: number | "pass" }
+  | { type: "SET_FINAL_BID"; amount: number }
   | { type: "TOGGLE_BURY_CARD"; cardId: string }
   | { type: "CONFIRM_BURY"; cardIds: string[] }
   | { type: "PLAY_CARD"; player: PlayerId; cardId: string }
@@ -124,6 +130,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case "BID":
       return applyBid(state, action.player, action.amount);
+    case "SET_FINAL_BID":
+      return setFinalBid(state, action.amount);
     case "TOGGLE_BURY_CARD":
       return toggleBuryCard(state, action.cardId);
     case "CONFIRM_BURY":
@@ -171,7 +179,7 @@ function applyBid(
 
   if (active.length === 1) {
     const declarer = active[0];
-    const finalBid = bidding.currentBid > 0 ? bidding.currentBid : MIN_BID;
+    const finalBid = winningBid(bidding);
     log.push(makeLog("bidWon", { player: declarer, amount: finalBid }));
     return {
       ...state,
@@ -191,6 +199,12 @@ function applyBid(
   return { ...state, bidding, log };
 }
 
+function setFinalBid(state: GameState, amount: number): GameState {
+  if (state.phase !== "burying") return state;
+  if (amount < winningBid(state.bidding) || amount % BID_STEP !== 0) return state;
+  return { ...state, finalBid: amount };
+}
+
 function toggleBuryCard(state: GameState, cardId: string): GameState {
   if (state.phase !== "burying") return state;
   const selected = state.buryingSelection.includes(cardId)
@@ -207,6 +221,11 @@ function confirmBury(state: GameState, cardIds: string[]): GameState {
   const buried = hand.filter((c) => cardIds.includes(c.id));
   if (buried.length !== 3) return state;
   const remaining = hand.filter((c) => !cardIds.includes(c.id));
+  const log = [...state.log];
+  if (state.finalBid > winningBid(state.bidding)) {
+    log.push(makeLog("bidRaised", { player: declarer, amount: state.finalBid }));
+  }
+  log.push(makeLog("roundPlayBegins", { player: declarer }));
 
   return {
     ...state,
@@ -216,7 +235,7 @@ function confirmBury(state: GameState, cardIds: string[]): GameState {
     buryingSelection: [],
     trickLeader: declarer,
     currentTrick: [],
-    log: [...state.log, makeLog("roundPlayBegins", { player: declarer })],
+    log,
   };
 }
 

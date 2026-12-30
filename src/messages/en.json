@@ -42,7 +42,10 @@
   },
   "burying": {
     "title": "Bury the widow",
-    "instructions": "You won the bid at {amount}. Pick 3 cards from your hand to bury face-down. Their points count toward your score at the end of the round.",
+    "instructions": "You won the bid at {amount}. Pick 3 cards from your hand to bury face-down. Their points count toward your score at the end of the round. Until you confirm, you can still raise your bid.",
+    "yourBid": "Your bid",
+    "raiseBid": "Raise bid by {step}",
+    "lowerBid": "Lower bid by {step}",
     "selected": "{count} / 3 selected",
     "confirm": "Confirm bury",
     "waitingFor": "{name} is choosing cards to bury..."
@@ -93,7 +96,7 @@
     "body": [
       "Thousand (Tūkstantis) is played by 3 players with a 24-card deck: 9, J, Q, K, 10, A in each suit.",
       "Card points: A = 11, 10 = 10, K = 4, Q = 3, J = 2, 9 = 0. Strength order for winning tricks: A, 10, K, Q, J, 9.",
-      "Each player is dealt 7 cards; 3 cards form the widow. Players bid, starting at 100, raising in steps of 5. The highest bidder takes the widow, adding 3 cards to their hand, then buries 3 cards face down — those points count for them at the end.",
+      "Each player is dealt 7 cards; 3 cards form the widow. Players bid, starting at 100, raising in steps of 5. The highest bidder takes the widow, adding 3 cards to their hand, may raise their bid, then buries 3 cards face down — those points count for them at the end.",
       "There is no fixed trump. Whoever holds both King and Queen of a suit can declare a marriage by leading with one of them: that suit becomes trump and they score bonus points (Spades 40, Clubs 60, Diamonds 80, Hearts 100).",
       "Players must follow the suit led if possible. The highest card of the suit led wins, unless a trump is played, which always wins.",
       "After all 7 tricks, the bid winner needs at least as many points (from tricks plus buried cards) as their bid. If they make it, they score the bid amount; if not, they lose that amount. Other players simply add the points they won.",

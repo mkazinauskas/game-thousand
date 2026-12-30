@@ -132,6 +132,9 @@ export function GameBoard() {
               state={state}
               humanId={HUMAN_ID}
               playerName={playerName}
+              onBidChange={(amount) =>
+                dispatch({ type: "SET_FINAL_BID", amount })
+              }
               onConfirm={() =>
                 dispatch({
                   type: "CONFIRM_BURY",

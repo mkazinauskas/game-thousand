@@ -42,7 +42,10 @@
   },
   "burying": {
     "title": "Skirties nuleidimas",
-    "instructions": "Jūs laimėjote derybas su {amount}. Pasirinkite 3 kortas iš savo rankos, kurias nuleisite užverstas. Jų taškai bus pridėti prie jūsų rezultato raundo pabaigoje.",
+    "instructions": "Jūs laimėjote derybas su {amount}. Pasirinkite 3 kortas iš savo rankos, kurias nuleisite užverstas. Jų taškai bus pridėti prie jūsų rezultato raundo pabaigoje. Kol nepatvirtinote, statymą dar galite pakelti.",
+    "yourBid": "Jūsų statymas",
+    "raiseBid": "Pakelti statymą {step}",
+    "lowerBid": "Sumažinti statymą {step}",
     "selected": "Pasirinkta {count} / 3",
     "confirm": "Patvirtinti nuleidimą",
     "waitingFor": "{name} renkasi kortas nuleidimui..."
@@ -93,7 +96,7 @@
     "body": [
       "Tūkstantis žaidžiamas trise, su 24 kortų kaladė: 9, V, D, K, 10, T kiekvienoje maštyje.",
       "Kortų taškai: T (tūzas) = 11, 10 = 10, K (karalius) = 4, D (dama) = 3, V (valetas) = 2, 9 = 0. Stiprumo eilė laimint kėlimą: T, 10, K, D, V, 9.",
-      "Kiekvienam žaidėjui išdalinama po 7 kortas, o 3 kortos sudaro skirtį. Žaidėjai derasi, pradedant nuo 100, keliant po 5. Aukščiausią pasiūlymą pateikęs žaidėjas pasiima skirtį (3 kortas), o tada nuleidžia 3 kortas užverstas — jų taškai priskaičiuojami jam raundo pabaigoje.",
+      "Kiekvienam žaidėjui išdalinama po 7 kortas, o 3 kortos sudaro skirtį. Žaidėjai derasi, pradedant nuo 100, keliant po 5. Aukščiausią pasiūlymą pateikęs žaidėjas pasiima skirtį (3 kortas), gali dar pakelti savo statymą, o tada nuleidžia 3 kortas užverstas — jų taškai priskaičiuojami jam raundo pabaigoje.",
       "Fiksuoto kozirio nėra. Žaidėjas, turintis ir Karalių, ir Damą tos pačios maštos, gali paskelbti porą, pradėdamas kėlimą viena iš jų: ta mašta tampa koziriu, o žaidėjas gauna papildomų taškų (pikai 40, kryžiai 60, būgnai 80, širdys 100).",
       "Žaidėjai privalo eiti ta mašta, kuria pradėta, jei turi. Kėlimą laimi stipriausia pradėtos maštos korta, nebent sužaidžiamas koziris — jis laimi visada.",
       "Po visų 7 kėlimų derybų laimėtojui reikia surinkti bent tiek taškų (iš kėlimų ir nuleistų kortų), kiek buvo sutarta. Jei pavyksta — jis gauna sutartą sumą; jei ne — tiek pat taškų praranda. Kiti žaidėjai tiesiog prisideda tiek taškų, kiek laimėjo.",
